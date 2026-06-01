@@ -1,0 +1,27 @@
+return {
+  "zbirenbaum/copilot.lua",
+  opts = {
+    panel = {
+      enabled = true,
+      auto_refresh = true, -- refresh as you type
+      keymap = { open = "<C-m>" }, -- choose a key to pop it open
+    },
+    suggestion = {
+      enabled = true,
+      auto_trigger = true,
+      keymap = {
+        accept = "<C-j>",
+        next = "<Right>",
+        prev = "<Left>",
+        dismiss = "<Esc>",
+      },
+    },
+  },
+  config = function(_, opts)
+    require("copilot").setup(opts)
+    -- keep your manual trigger if you want one in addition to auto_trigger:
+    vim.keymap.set("i", "<C-o>", function()
+      require("copilot.suggestion").next()
+    end, { desc = "Copilot: Start Suggestion" })
+  end,
+}

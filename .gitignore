@@ -1,0 +1,12 @@
+# The live symlinks themselves — their dereferenced contents are snapshotted
+# into .dotfiles/ by copy.sh, so the links don't need to be tracked.
+/deksktop.zshrc
+/nvim
+/terminator
+/zathura
+
+# OneDrive client state and secrets — never commit.
+/onedrive/
+
+# Local Claude Code settings.
+/.claude/
