@@ -18,30 +18,13 @@ alias p="~/env/bin/python3"
 # alias python="~/env/bin/python3"
 alias ipython="source ~/env/bin/activate; ipython -c 'import numpy as np; from matplotlib import pyplot as plt' -i"
 alias sync="onedrive --sync"
-alias den="cd ~/OneDrive/DENSITIES"
-alias lisresult="cd /home/alexander/Dropbox/COMPTON-RESULTS-FROM-DENSITIES/results-6Li/" 
-alias lisres="cd /home/alexander/Dropbox/COMPTON-RESULTS-FROM-DENSITIES/results-6Li/" 
-alias piphoto="cd /home/alexander/Dropbox/PionPhotoProduction/"
-alias drop="cd /home/alexander/Dropbox/"
-alias pion="cd /home/alexander/Dropbox/PionPion/"
-alias photo="cd /home/alexander/Dropbox/PionPhotoProduction/"
-alias dens="cd ~/OneDrive/DENSITIES"
-alias one="cd /home/alexander/OneDrive/DensityScattering/PionPhotoProdThresh.onebody"
-alias two="cd /home/alexander/OneDrive/DensityScattering/PionPhotoProdThresh.twobody"
-alias tools="cd /home/alexander/OneDrive/DensityScattering/tools"
-alias compton="cd /home/alexander/OneDrive/DensityScattering/tools/Compton"
-
-alias ds="cd ~/OneDrive/DensityScattering/"
-alias main="cd ~/OneDrive/main/"
+alias sb="cd ~/summabrief/"
+alias s="cd ~/summabrief/summa"
 
 alias c="cd ~/.config"
 alias m="cd ~/OneDrive/ml"
 alias i="nvim ~/.config/nvim/"
 alias o='cd ~/OneDrive'
-
-alias getfile='python3 /home/alexander/OneDrive/DensityScattering/tools/get_file.py'
-alias getFile='python3 /home/alexander/OneDrive/DensityScattering/tools/get_file.py'
-alias GetFile='python3 /home/alexander/OneDrive/DensityScattering/tools/get_file.py'
 
 alias senv='source ~/env/bin/activate'
 # cploc() {readlink -f $1 |wl-copy}
@@ -154,3 +137,14 @@ export PATH="$HOME/.ruff.toml:$PATH"
 # zprof
 eval "$(direnv hook zsh)"
 eval "$(direnv hook zsh)"
+
+# >>> juliaup initialize >>>
+
+# !! Contents within this block are managed by juliaup !!
+
+path=('/home/alexander/.juliaup/bin' $path)
+export PATH
+# Tab completion for juliaup and julia channel selection
+[ -f "/home/alexander/.julia/juliaup/completions/zsh.zsh" ] && source "/home/alexander/.julia/juliaup/completions/zsh.zsh"
+
+# <<< juliaup initialize <<<
