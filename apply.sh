@@ -3,11 +3,13 @@
 # apply.sh — Set up a new Debian-based computer (ideally Linux Mint) from the
 # snapshot in ./.dotfiles. The inverse of copy.sh.
 #
-# Run as your normal user (it calls sudo when needed):
+# Run as your normal user:
 #     ./apply.sh
 #
-# Safe to re-run: installed software is skipped, and any config that would
-# change is first moved to ~/.config-backup-<timestamp>/.
+# Safe to re-run: only missing software is installed (a Neovim too old for
+# LazyVim is replaced), and any config that would change is first moved to
+# ~/.config-backup-<timestamp>/. sudo is used only to install software or change
+# the login shell, so a run with nothing to do needs no password.
 #
 set -euo pipefail
 
@@ -44,15 +46,49 @@ trap 'rm -rf "$TMP"' EXIT
 ARCH="$(dpkg --print-architecture)"
 
 # --- Packages ----------------------------------------------------------------
-info "Installing packages"
-sudo apt-get update || warn "apt-get update reported errors"
-sudo apt-get install -y \
-  ca-certificates curl wget unzip git rsync \
-  zsh direnv terminator python3-requests zathura zathura-pdf-poppler \
+info "Packages"
+installed() { [ "$(dpkg-query -W -f='${db:Status-Status}' "$1" 2>/dev/null)" = installed ]; }
+
+# Refresh the package lists, at most once and only if something gets installed.
+UPDATED=""
+apt_install() {
+  if [ -z "$UPDATED" ]; then
+    sudo apt-get update || warn "apt-get update reported errors"
+    UPDATED=1
+  fi
+  sudo apt-get install -y "$@"
+}
+
+packages=(
+  ca-certificates curl wget unzip git rsync
+  zsh direnv terminator python3-requests
   xclip fzf ripgrep fd-find build-essential fontconfig dconf-cli
+)
+# Keep a zathura that was built from source instead of adding apt's beside it.
+zathura_path="$(command -v zathura || true)"
+if [ -z "$zathura_path" ] || [ "$zathura_path" = /usr/bin/zathura ]; then
+  packages+=(zathura zathura-pdf-poppler)
+fi
+
+missing=()
+for pkg in "${packages[@]}"; do
+  installed "$pkg" || missing+=("$pkg")
+done
+if [ "${#missing[@]}" -eq 0 ]; then
+  echo "already installed"
+else
+  echo "missing: ${missing[*]}"
+  apt_install "${missing[@]}"
+fi
 
 # Nice to have, but not packaged on every distro.
-sudo apt-get install -y sc-im || warn "sc-im not installed (nvim uses it for .csv files)"
+if ! have sc-im; then
+  if apt-cache show sc-im >/dev/null 2>&1; then
+    apt_install sc-im || warn "sc-im not installed (nvim uses it for .csv files)"
+  else
+    warn "sc-im not available from apt (nvim uses it for .csv files)"
+  fi
+fi
 
 # --- Google Chrome -----------------------------------------------------------
 info "Google Chrome"
@@ -62,7 +98,7 @@ else
   # The .deb also adds Google's apt repo, so Chrome updates with the system.
   deb="google-chrome-stable_current_$ARCH.deb"
   if curl -fL --retry 3 -o "$TMP/$deb" "https://dl.google.com/linux/direct/$deb" &&
-    sudo apt-get install -y "$TMP/$deb"; then
+    apt_install "$TMP/$deb"; then
     echo "installed"
   else
     warn "Google Chrome was not installed"
@@ -176,7 +212,8 @@ fi
 info "Login shell"
 user="$(id -un)"
 zsh_path="$(command -v zsh)"
-if [ "$(getent passwd "$user" | cut -d: -f7)" = "$zsh_path" ]; then
+shell_now="$(getent passwd "$user" | cut -d: -f7)"
+if [ "$(readlink -f "$shell_now")" = "$(readlink -f "$zsh_path")" ]; then
   echo "already zsh"
 elif sudo chsh -s "$zsh_path" "$user"; then
   echo "set to $zsh_path"
