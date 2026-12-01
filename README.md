@@ -15,9 +15,20 @@ Because git can't store the *contents* of a symlink, [`copy.sh`](copy.sh)
 dereferences each link and copies the real files into the hidden
 [`.dotfiles/`](.dotfiles) folder, then commits it.
 
+Cinnamon keyboard shortcuts live in dconf's binary database rather than a config
+file, so `copy.sh` exports them to `.dotfiles/cinnamon-keybindings.dconf`.
+
 ## Updating the snapshot
 
 ```sh
 ./copy.sh
 git push
+```
+
+## Restoring Cinnamon keybindings
+
+From the repo root:
+
+```sh
+dconf load /org/cinnamon/desktop/keybindings/ < .dotfiles/cinnamon-keybindings.dconf
 ```

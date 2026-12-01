@@ -2,21 +2,22 @@
 require("config.lazy")
 vim.o.number = true
 vim.o.relativenumber = true
-vim.g.python3_host_prog = "/home/alexander/env/bin/python3"
+vim.g.python3_host_prog = vim.fn.expand("~/env/bin/python3")
 -- Load custom filetype configurations
 require("config.filetype")
+-- Open .csv files with sc-im
+require("config.csv")
 
 local lspconfig = require("lspconfig")
 lspconfig.pyright.setup({
   -- command = { "pyright-langserver", "--stdio" },  -- already implied
   settings = {
     python = {
-      pythonPath = "/home/alexander/env/bin/python3",
+      pythonPath = vim.fn.expand("~/env/bin/python3"),
       analysis = {
         autoSearchPaths = true,
         diagnosticMode = "openFilesOnly",
         useLibraryCodeForTypes = true,
-        extraPaths = { "/home/alexander/env/lib/python3.12/site-packages" },
       },
     },
   },

@@ -20,18 +20,19 @@ alias ipython="source ~/env/bin/activate; ipython -c 'import numpy as np; from m
 alias sync="onedrive --sync"
 alias sb="cd ~/summabrief/"
 alias s="cd ~/summabrief/summa"
-
+alias f="cd ~/fytertech/"
+alias szsh="source ~/.zshrc"
 alias c="cd ~/.config"
-alias m="cd ~/OneDrive/ml"
 alias i="nvim ~/.config/nvim/"
 alias o='cd ~/OneDrive'
 
 alias senv='source ~/env/bin/activate'
 # cploc() {readlink -f $1 |wl-copy}
 cploc() {
-  readlink -f "$1" | xclip -selection clipboard
+  readlink -f "$1" | xclip -rmlastnl -selection clipboard
 }
-alias ccc="xclip -sel clip"
+alias ccc="xclip -rmlastnl -sel clip"
+alias cpdir="pwd | ccc"
 alias clip="xclip -sel clip"
 # paste() {
 #   xclip -selection clipboard -t image/png -o > "$1"
@@ -142,9 +143,9 @@ eval "$(direnv hook zsh)"
 
 # !! Contents within this block are managed by juliaup !!
 
-path=('/home/alexander/.juliaup/bin' $path)
+path=("${HOME}/.juliaup/bin" $path)
 export PATH
 # Tab completion for juliaup and julia channel selection
-[ -f "/home/alexander/.julia/juliaup/completions/zsh.zsh" ] && source "/home/alexander/.julia/juliaup/completions/zsh.zsh"
+[ -f "${HOME}/.julia/juliaup/completions/zsh.zsh" ] && source "${HOME}/.julia/juliaup/completions/zsh.zsh"
 
 # <<< juliaup initialize <<<

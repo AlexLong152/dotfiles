@@ -1,5 +1,6 @@
 return {
   "zbirenbaum/copilot.lua",
+  enabled = false, -- Copilot disabled; set to true (and re-add the LazyVim ai.copilot extra) to re-enable
   opts = {
     -- Inline ghost-text suggestions
 

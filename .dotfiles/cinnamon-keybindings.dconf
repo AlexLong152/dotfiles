@@ -1,0 +1,32 @@
+[/]
+custom-list=['custom0', 'custom1', 'custom2']
+looking-glass-keybinding=['<Super>l']
+
+[custom-keybindings/custom0]
+binding=['<Super>t']
+command='terminator'
+name='Terminator'
+
+[custom-keybindings/custom1]
+binding=['<Super>c']
+command='google-chrome'
+name='chrome'
+
+[custom-keybindings/custom2]
+binding=['<Super>n']
+command='nemo'
+name='Files'
+
+[wm]
+close=['<Super>q']
+maximize=['<Super>m']
+move-to-monitor-left=['<Super><Shift>Left']
+move-to-monitor-right=['<Super><Shift>Right']
+move-to-workspace-left=['<Control><Shift><Alt>Left', '<Super><Shift>F10']
+move-to-workspace-right=['<Control><Shift><Alt>Right', '<Super><Shift>F11']
+push-tile-left=['<Super>Left']
+push-tile-right=['<Super>Right']
+switch-to-workspace-down=@as []
+switch-to-workspace-left=['<Control><Alt>Left', '<Primary><Alt>Up', '<Super>F10']
+switch-to-workspace-right=['<Control><Alt>Right', '<Primary><Alt>Down', '<Super>F11']
+switch-to-workspace-up=['<Alt>F1']

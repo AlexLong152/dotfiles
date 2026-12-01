@@ -39,6 +39,10 @@ for name in "${LINKS[@]}"; do
   echo "snapshot: $name"
 done
 
+# Cinnamon keybindings live in dconf (binary), so export them as text.
+dconf dump /org/cinnamon/desktop/keybindings/ > "$DEST/cinnamon-keybindings.dconf"
+echo "snapshot: cinnamon-keybindings"
+
 # Stage everything that isn't gitignored (the snapshot, this script, etc.).
 git add -A
 
