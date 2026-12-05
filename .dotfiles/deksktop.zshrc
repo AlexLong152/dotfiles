@@ -32,7 +32,16 @@ cploc() {
   readlink -f "$1" | xclip -rmlastnl -selection clipboard
 }
 alias ccc="xclip -rmlastnl -sel clip"
-alias cpdir="pwd | ccc"
+# Copy absolute path of a directory (default: current dir) to clipboard
+unalias cpdir 2>/dev/null
+cpdir() {
+  local dir="${1:-.}"
+  if [[ ! -d "$dir" ]]; then
+    echo "cpdir: not a directory: $dir" >&2
+    return 1
+  fi
+  print -rn -- "${dir:A}" | xclip -sel clip
+}
 alias clip="xclip -sel clip"
 # paste() {
 #   xclip -selection clipboard -t image/png -o > "$1"

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 #
 # apply.sh — Set up a new Debian-based computer (ideally Linux Mint) from the
-# snapshot in ./.dotfiles. The inverse of copy.sh.
+# snapshot in ./.dotfiles. The inverse of copy_commit_push.sh.
 #
 # Run as your normal user:
 #     ./apply.sh
@@ -35,7 +35,7 @@ if ! have apt-get; then
   exit 1
 fi
 if [ ! -d "$SRC" ]; then
-  echo "$SRC not found: run copy.sh on the old computer first." >&2
+  echo "$SRC not found: run copy_commit_push.sh on the old computer first." >&2
   exit 1
 fi
 
@@ -49,14 +49,32 @@ ARCH="$(dpkg --print-architecture)"
 info "Packages"
 installed() { [ "$(dpkg-query -W -f='${db:Status-Status}' "$1" 2>/dev/null)" = installed ]; }
 
-# Refresh the package lists, at most once and only if something gets installed.
+# apt_install <package or .deb file>...
+# Installs only the packages that are not installed yet; does nothing (no
+# apt-get, no sudo) if all are. Refreshes the package lists at most once, and
+# only when something gets installed.
 UPDATED=""
 apt_install() {
+  local arg pkg todo=()
+  for arg in "$@"; do
+    pkg="$arg"
+    if [[ "$arg" == *.deb ]]; then
+      pkg="$(dpkg-deb -f "$arg" Package 2>/dev/null)" || pkg=""
+    fi
+    if [ -n "$pkg" ] && installed "$pkg"; then
+      echo "already installed: $pkg"
+    else
+      todo+=("$arg")
+    fi
+  done
+  if [ "${#todo[@]}" -eq 0 ]; then
+    return 0
+  fi
   if [ -z "$UPDATED" ]; then
     sudo apt-get update || warn "apt-get update reported errors"
     UPDATED=1
   fi
-  sudo apt-get install -y "$@"
+  sudo apt-get install -y "${todo[@]}"
 }
 
 packages=(
@@ -82,7 +100,7 @@ else
 fi
 
 # Nice to have, but not packaged on every distro.
-if ! have sc-im; then
+if ! have sc-im && ! installed sc-im; then
   if apt-cache show sc-im >/dev/null 2>&1; then
     apt_install sc-im || warn "sc-im not installed (nvim uses it for .csv files)"
   else
@@ -92,7 +110,7 @@ fi
 
 # --- Google Chrome -----------------------------------------------------------
 info "Google Chrome"
-if have google-chrome; then
+if have google-chrome || installed google-chrome-stable; then
   echo "already installed"
 else
   # The .deb also adds Google's apt repo, so Chrome updates with the system.
@@ -140,6 +158,18 @@ else
   fi
 fi
 
+# --- Claude Code -------------------------------------------------------------
+info "Claude Code"
+# The native installer puts it in ~/.local/bin, which may not be on PATH yet.
+if have claude || [ -x "$HOME/.local/bin/claude" ]; then
+  echo "already installed"
+elif curl -fsSL --retry 3 -o "$TMP/claude-install.sh" https://claude.ai/install.sh &&
+  bash "$TMP/claude-install.sh"; then
+  echo "installed"
+else
+  warn "Claude Code was not installed"
+fi
+
 # --- Config files ------------------------------------------------------------
 info "Applying configs"
 
@@ -172,7 +202,7 @@ apply_config() {
     echo "applied: $dest"
   fi
 
-  # Recreate the symlink copy.sh reads from (git doesn't track these).
+  # Recreate the symlink copy_commit_push.sh reads from (git doesn't track these).
   if [ ! -e "$name" ] && [ ! -L "$name" ]; then
     ln -s "$dest" "$name"
   fi
@@ -190,7 +220,7 @@ KEYS_PATH="/org/cinnamon/desktop/keybindings/"
 if ! have cinnamon; then
   echo "Cinnamon not installed, skipped"
 elif [ ! -f "$KEYS" ]; then
-  warn "$KEYS not found, skipped (run copy.sh on the old computer)"
+  warn "$KEYS not found, skipped (run copy_commit_push.sh on the old computer)"
 else
   # Load through the session bus; start a temporary one if there is none (SSH).
   run=()

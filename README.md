@@ -11,18 +11,17 @@ The top-level entries in this directory are **symlinks** to the live configs:
 | `terminator/`     | `~/.config/terminator/` |
 | `zathura/`        | `~/.config/zathura/`    |
 
-Because git can't store the *contents* of a symlink, [`copy.sh`](copy.sh)
+Because git can't store the *contents* of a symlink, [`copy_commit_push.sh`](copy_commit_push.sh)
 dereferences each link and copies the real files into the hidden
-[`.dotfiles/`](.dotfiles) folder, then commits it.
+[`.dotfiles/`](.dotfiles) folder, then commits and pushes it.
 
 Cinnamon keyboard shortcuts live in dconf's binary database rather than a config
-file, so `copy.sh` exports them to `.dotfiles/cinnamon-keybindings.dconf`.
+file, so `copy_commit_push.sh` exports them to `.dotfiles/cinnamon-keybindings.dconf`.
 
 ## Updating the snapshot
 
 ```sh
-./copy.sh
-git push
+./copy_commit_push.sh
 ```
 
 ## Restoring Cinnamon keybindings

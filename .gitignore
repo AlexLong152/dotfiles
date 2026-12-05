@@ -1,5 +1,5 @@
 # The live symlinks themselves — their dereferenced contents are snapshotted
-# into .dotfiles/ by copy.sh, so the links don't need to be tracked.
+# into .dotfiles/ by copy_commit_push.sh, so the links don't need to be tracked.
 /deksktop.zshrc
 /nvim
 /terminator

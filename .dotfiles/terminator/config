@@ -3,6 +3,8 @@
   enabled_plugins = TerminatorThemes
   smart_copy = False
 [keybindings]
+  close_term = None
+  close_window = None
   go_up = <Primary>k
   go_down = <Primary>j
   go_left = <Primary>h

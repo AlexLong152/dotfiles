@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 #
-# copy.sh — Snapshot live configs into ./.dotfiles and commit.
+# copy_commit_push.sh — Snapshot live configs into ./.dotfiles, commit and push.
 #
 # The entries in this directory (deksktop.zshrc, nvim, terminator, zathura) are
 # symlinks pointing at the live configs under ~ and ~/.config. Git cannot store
 # symlink *contents*, so this script dereferences each symlink and copies the
-# real files into the hidden ./.dotfiles folder, then commits the result.
+# real files into the hidden ./.dotfiles folder, then commits and pushes the result.
 #
 # Re-run this whenever you want to capture the current state of your configs:
-#     ./copy.sh
+#     ./copy_commit_push.sh
 #
 set -euo pipefail
 
@@ -49,6 +49,8 @@ git add -A
 if git diff --cached --quiet; then
   echo "No changes to commit."
 else
-  git commit -m "Update config snapshot ($(date '+%Y-%m-%d %H:%M:%S'))"
-  echo "Committed snapshot. Run 'git push' to publish."
+  git commit -m "$(date '+%Y-%m-%d %H:%M:%S')"
 fi
+
+# Push even when nothing was committed, in case earlier commits are unpushed.
+git push
